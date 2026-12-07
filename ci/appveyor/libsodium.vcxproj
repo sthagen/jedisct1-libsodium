@@ -370,6 +370,8 @@
     <ClCompile Include="..\..\src\libsodium\crypto_kdf\blake2b\kdf_blake2b.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_kdf\hkdf\kdf_hkdf_sha256.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_kdf\hkdf\kdf_hkdf_sha512.c" />
+    <ClCompile Include="..\..\src\libsodium\crypto_pqsign\mldsa44\pqsign_mldsa44.c" />
+    <ClCompile Include="..\..\src\libsodium\crypto_pqsign\mldsa44\ref\pqsign_mldsa44_ref.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_shorthash\crypto_shorthash.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_shorthash\siphash24\shorthash_siphash24.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_shorthash\siphash24\shorthash_siphashx24.c" />
@@ -387,6 +389,7 @@
     <ClCompile Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\onetimeauth_poly1305.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\donna\poly1305_donna.c" />
     <ClCompile Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\sse2\poly1305_sse2.c" />
+    <ClCompile Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\neon\poly1305_neon.c" />
     <ClCompile Include="..\..\src\libsodium\randombytes\randombytes.c" />
     <ClCompile Include="..\..\src\libsodium\randombytes\sysrandom\randombytes_sysrandom.c" />
     <ClCompile Include="..\..\src\libsodium\randombytes\internal\randombytes_internal_random.c" />
@@ -473,6 +476,7 @@
     <ClInclude Include="..\..\src\libsodium\crypto_sign\ed25519\ref10\sign_ed25519_ref10.h" />
     <ClInclude Include="..\..\src\libsodium\include\sodium.h" />
     <ClInclude Include="..\..\src\libsodium\include\sodium\crypto_stream_salsa2012.h" />
+    <ClInclude Include="..\..\src\libsodium\include\sodium\crypto_pqsign_mldsa44.h" />
     <ClInclude Include="..\..\src\libsodium\include\sodium\crypto_auth.h" />
     <ClInclude Include="..\..\src\libsodium\include\sodium\utils.h" />
     <ClInclude Include="..\..\src\libsodium\include\sodium\crypto_core_hchacha20.h" />
@@ -573,6 +577,7 @@
     <ClInclude Include="..\..\src\libsodium\crypto_xof\shake256\ref\shake256_ref.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_xof\turboshake256\ref\turboshake256_ref.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_xof\turboshake128\ref\turboshake128_ref.h" />
+    <ClInclude Include="..\..\src\libsodium\crypto_pqsign\mldsa44\ref\pqsign_mldsa44_ref.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_shorthash\siphash24\ref\shorthash_siphash_ref.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_scalarmult\curve25519\scalarmult_curve25519.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_scalarmult\curve25519\sandy2x\consts_namespace.h" />
@@ -588,6 +593,7 @@
     <ClInclude Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\donna\poly1305_donna64.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\donna\poly1305_donna32.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\sse2\poly1305_sse2.h" />
+    <ClInclude Include="..\..\src\libsodium\crypto_onetimeauth\poly1305\neon\poly1305_neon.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_ipcrypt\ipcrypt_soft.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_ipcrypt\ipcrypt_aesni.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_ipcrypt\ipcrypt_armcrypto.h" />
@@ -638,6 +644,7 @@
     <ClInclude Include="..\..\src\libsodium\crypto_core\keccak1600\ref\keccak1600_ref.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_core\keccak1600\armsha3\keccak1600_armsha3.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_core\ed25519\core_h2c.h" />
+    <ClInclude Include="..\..\src\libsodium\crypto_core\ed25519\ref10\safegcd.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_core\ed25519\ref10\fe_25_5\constants.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_core\ed25519\ref10\fe_25_5\fe.h" />
     <ClInclude Include="..\..\src\libsodium\crypto_core\ed25519\ref10\fe_25_5\base2.h" />

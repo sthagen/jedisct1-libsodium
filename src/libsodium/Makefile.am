@@ -26,6 +26,7 @@ libsodium_la_SOURCES = \
 	crypto_core/ed25519/core_h2c.c \
 	crypto_core/ed25519/core_h2c.h \
 	crypto_core/ed25519/ref10/ed25519_ref10.c \
+	crypto_core/ed25519/ref10/safegcd.h \
 	crypto_core/hchacha20/core_hchacha20.c \
 	crypto_core/hsalsa20/ref2/core_hsalsa20_ref2.c \
 	crypto_core/hsalsa20/core_hsalsa20.c \
@@ -72,6 +73,9 @@ libsodium_la_SOURCES = \
 	crypto_onetimeauth/poly1305/donna/poly1305_donna32.h \
 	crypto_onetimeauth/poly1305/donna/poly1305_donna64.h \
 	crypto_onetimeauth/poly1305/donna/poly1305_donna.c \
+	crypto_pqsign/mldsa44/pqsign_mldsa44.c \
+	crypto_pqsign/mldsa44/ref/pqsign_mldsa44_ref.c \
+	crypto_pqsign/mldsa44/ref/pqsign_mldsa44_ref.h \
 	crypto_pwhash/argon2/argon2-core.c \
 	crypto_pwhash/argon2/argon2-core.h \
 	crypto_pwhash/argon2/argon2-encoding.c \
@@ -175,7 +179,6 @@ endif
 noinst_HEADERS = \
 	crypto_scalarmult/curve25519/sandy2x/consts.S \
 	crypto_scalarmult/curve25519/sandy2x/fe51_mul.S \
-	crypto_scalarmult/curve25519/sandy2x/fe51_nsquare.S \
 	crypto_scalarmult/curve25519/sandy2x/fe51_pack.S \
 	crypto_scalarmult/curve25519/sandy2x/ladder.S
 
@@ -269,6 +272,8 @@ libarmcrypto_la_SOURCES = \
 	crypto_aead/aes256gcm/armcrypto/aead_aes256gcm_armcrypto.c \
 	crypto_ipcrypt/ipcrypt_armcrypto.c \
 	crypto_ipcrypt/ipcrypt_armcrypto.h \
+	crypto_onetimeauth/poly1305/neon/poly1305_neon.c \
+	crypto_onetimeauth/poly1305/neon/poly1305_neon.h \
 	crypto_pwhash/argon2/argon2-fill-block-neon.c \
 	crypto_pwhash/argon2/blamka-round-neon.h \
 	crypto_stream/chacha20/dolbeau/chacha20_dolbeau-neon.c \

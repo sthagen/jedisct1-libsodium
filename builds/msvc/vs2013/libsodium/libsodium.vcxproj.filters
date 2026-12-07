@@ -186,6 +186,12 @@
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_kdf\hkdf\kdf_hkdf_sha512.c">
       <Filter>crypto_kdf\hkdf</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_pqsign\mldsa44\pqsign_mldsa44.c">
+      <Filter>crypto_pqsign\mldsa44</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_pqsign\mldsa44\ref\pqsign_mldsa44_ref.c">
+      <Filter>crypto_pqsign\mldsa44\ref</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_shorthash\crypto_shorthash.c">
       <Filter>crypto_shorthash</Filter>
     </ClCompile>
@@ -236,6 +242,9 @@
     </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_onetimeauth\poly1305\sse2\poly1305_sse2.c">
       <Filter>crypto_onetimeauth\poly1305\sse2</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_onetimeauth\poly1305\neon\poly1305_neon.c">
+      <Filter>crypto_onetimeauth\poly1305\neon</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\randombytes\randombytes.c">
       <Filter>randombytes</Filter>
@@ -489,6 +498,9 @@
       <Filter>include</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_stream_salsa2012.h">
+      <Filter>include\sodium</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_pqsign_mldsa44.h">
       <Filter>include\sodium</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_auth.h">
@@ -791,6 +803,9 @@
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_xof\turboshake128\ref\turboshake128_ref.h">
       <Filter>crypto_xof\turboshake128\ref</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\..\src\libsodium\crypto_pqsign\mldsa44\ref\pqsign_mldsa44_ref.h">
+      <Filter>crypto_pqsign\mldsa44\ref</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_shorthash\siphash24\ref\shorthash_siphash_ref.h">
       <Filter>crypto_shorthash\siphash24\ref</Filter>
     </ClInclude>
@@ -835,6 +850,9 @@
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_onetimeauth\poly1305\sse2\poly1305_sse2.h">
       <Filter>crypto_onetimeauth\poly1305\sse2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\src\libsodium\crypto_onetimeauth\poly1305\neon\poly1305_neon.h">
+      <Filter>crypto_onetimeauth\poly1305\neon</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_ipcrypt\ipcrypt_soft.h">
       <Filter>crypto_ipcrypt</Filter>
@@ -985,6 +1003,9 @@
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_core\ed25519\core_h2c.h">
       <Filter>crypto_core\ed25519</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\src\libsodium\crypto_core\ed25519\ref10\safegcd.h">
+      <Filter>crypto_core\ed25519\ref10</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\crypto_core\ed25519\ref10\fe_25_5\constants.h">
       <Filter>crypto_core\ed25519\ref10\fe_25_5</Filter>
@@ -1162,8 +1183,20 @@
     <Filter Include="crypto_onetimeauth\poly1305\donna">
       <UniqueIdentifier>{ff618a41-caeb-3a18-ad36-d34b049a8f50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="crypto_onetimeauth\poly1305\neon">
+      <UniqueIdentifier>{d93426b8-054b-3543-b69f-929169beae91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="crypto_onetimeauth\poly1305\sse2">
       <UniqueIdentifier>{ffc3712d-dfe0-3b51-8257-f5ffc9c9cea3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="crypto_pqsign">
+      <UniqueIdentifier>{8f62f6f8-79f4-3c6f-820f-db96b29a108a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="crypto_pqsign\mldsa44">
+      <UniqueIdentifier>{3be3609d-4d28-3042-8810-e06c7ccc6a9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="crypto_pqsign\mldsa44\ref">
+      <UniqueIdentifier>{0aa851df-6e68-3b03-9606-d71201e38252}</UniqueIdentifier>
     </Filter>
     <Filter Include="crypto_pwhash">
       <UniqueIdentifier>{f54b65b6-71cf-3ab3-9c8c-f89c81846836}</UniqueIdentifier>

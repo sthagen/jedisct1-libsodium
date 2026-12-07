@@ -5,12 +5,6 @@ const mem = std.mem;
 const Compile = std.Build.Step.Compile;
 const Target = std.Target;
 
-const pre_zig17 = @hasDecl(std, "Io") and @hasDecl(std.Io, "Dir");
-const Dir = if (pre_zig17) std.Io.Dir else std.fs.Dir;
-const Io = if (pre_zig17) std.Io else void;
-
-const has_build_root_handle = @hasField(std.Build, "build_root");
-
 const wasm_libc_path = "builds/wasm32-freestanding";
 
 fn initLibConfig(b: *std.Build, target: std.Build.ResolvedTarget, lib: *Compile) void {
@@ -27,7 +21,15 @@ fn initLibConfig(b: *std.Build, target: std.Build.ResolvedTarget, lib: *Compile)
     lib.root_module.addCMacro("HAVE_INLINE_ASM", "1");
     lib.root_module.addCMacro("HAVE_INTTYPES_H", "1");
     lib.root_module.addCMacro("HAVE_STDINT_H", "1");
-    lib.root_module.addCMacro("HAVE_TI_MODE", "1");
+
+    const cpu = target.result.cpu;
+    const has_wide_mul = if (cpu.arch.isWasm())
+        cpu.has(.wasm, .wide_arithmetic)
+    else
+        Target.ptrBitWidth_arch_abi(cpu.arch, .none) == 64;
+    if (has_wide_mul) {
+        lib.root_module.addCMacro("HAVE_TI_MODE", "1"); // 64x64 multiplication is slow on 32-bit CPUs, and on WebAssembly without wide arithmetic
+    }
 
     const endian = target.result.cpu.arch.endian();
     switch (endian) {
@@ -43,6 +45,7 @@ fn initLibConfig(b: *std.Build, target: std.Build.ResolvedTarget, lib: *Compile)
             lib.root_module.addCMacro("HAVE_CATCHABLE_ABRT", "1");
             lib.root_module.addCMacro("HAVE_CATCHABLE_SEGV", "1");
             lib.root_module.addCMacro("HAVE_CLOCK_GETTIME", "1");
+            lib.root_module.addCMacro("HAVE_GETAUXVAL", "1");
             lib.root_module.addCMacro("HAVE_GETPID", "1");
             lib.root_module.addCMacro("HAVE_MADVISE", "1");
             lib.root_module.addCMacro("HAVE_MLOCK", "1");
@@ -161,26 +164,14 @@ fn initLibConfig(b: *std.Build, target: std.Build.ResolvedTarget, lib: *Compile)
 }
 
 pub fn build(b: *std.Build) !void {
-    const io: Io = if (pre_zig17) b.graph.io else {};
-    const cwd: Dir = if (!pre_zig17)
-        try std.fs.cwd().openDir(b.build_root.path orelse ".", .{})
-    else if (has_build_root_handle)
-        b.build_root.handle
-    else
-        try b.root.openDir(io, ".", .{});
+    const io = b.graph.io;
+    const cwd = try b.root.openDir(io, ".", .{});
 
     const src_path = "src/libsodium";
-    const src_dir = if (pre_zig17)
-        try cwd.openDir(io, src_path, .{ .iterate = true })
-    else if (@hasField(Dir.OpenOptions, "follow_symlinks"))
-        try cwd.openDir(src_path, .{ .iterate = true, .follow_symlinks = false })
-    else
-        try cwd.openDir(src_path, .{ .iterate = true, .no_follow = true });
+    const src_dir = try cwd.openDir(io, src_path, .{ .iterate = true });
 
     var target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-
-    const debug_mode: @TypeOf(optimize) = if (@hasField(@TypeOf(optimize), "debug")) .debug else .Debug;
 
     const enable_benchmarks = b.option(bool, "enable_benchmarks", "Whether tests should be benchmarks.") orelse false;
     const benchmarks_iterations = b.option(u32, "iterations", "Number of iterations for benchmarks.") orelse 200;
@@ -234,12 +225,12 @@ pub fn build(b: *std.Build) !void {
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
-            .strip = optimize != debug_mode and !target.result.isMinGW(),
+            .strip = optimize != .debug and !target.result.isMinGW(),
         }),
     });
 
     // work out which libraries we are building
-    var libs: std.ArrayListUnmanaged(*Compile) = .empty;
+    var libs: std.ArrayList(*Compile) = .empty;
     defer libs.deinit(heap.page_allocator);
     if (build_static) {
         try libs.append(heap.page_allocator, static_lib);
@@ -250,6 +241,11 @@ pub fn build(b: *std.Build) !void {
 
     const version_files = b.addWriteFiles();
     const version_file = version_files.addCopyFile(b.path("builds/msvc/version.h"), "sodium/version.h");
+
+    const lifetime_flags = .{ "-Xclang", "-fexperimental-lifetime-safety-c", "-Werror=lifetime-safety" };
+    const probe = b.runFallible(&(.{
+        b.graph.zig_exe, "clang", "-fsyntax-only", "-x", "c", "-", "-Werror=unknown-warning-option",
+    } ++ lifetime_flags), .{ .stderr_behavior = .ignore });
 
     for (libs.items) |lib| {
         b.installArtifact(lib);
@@ -262,7 +258,7 @@ pub fn build(b: *std.Build) !void {
         lib.root_module.addIncludePath(version_file.dirname());
         initLibConfig(b, target, lib);
 
-        const flags = &.{
+        const base_flags = .{
             "-fvisibility=hidden",
             "-fno-strict-aliasing",
             "-fno-strict-overflow",
@@ -270,6 +266,7 @@ pub fn build(b: *std.Build) !void {
             "-flax-vector-conversions",
             "-Werror=vla",
         };
+        const flags: []const []const u8 = if (probe == .success) &(base_flags ++ lifetime_flags) else &base_flags;
 
         if (wasm_freestanding and wasm_freestanding_libc) {
             lib.root_module.addCSourceFiles(.{
@@ -281,7 +278,7 @@ pub fn build(b: *std.Build) !void {
         const allocator = heap.page_allocator;
 
         var walker = try src_dir.walk(allocator);
-        while (if (pre_zig17) try walker.next(io) else try walker.next()) |entry| {
+        while (try walker.next(io)) |entry| {
             const name = entry.basename;
             if (mem.endsWith(u8, name, ".c")) {
                 const full_path = try fmt.allocPrint(allocator, "{s}/{s}", .{ src_path, entry.path });
@@ -298,12 +295,7 @@ pub fn build(b: *std.Build) !void {
     }
 
     const test_path = "test/default";
-    const test_dir = if (pre_zig17)
-        try cwd.openDir(io, test_path, .{ .iterate = true })
-    else if (@hasField(Dir.OpenOptions, "follow_symlinks"))
-        try cwd.openDir(test_path, .{ .iterate = true, .follow_symlinks = false })
-    else
-        try cwd.openDir(test_path, .{ .iterate = true, .no_follow = true });
+    const test_dir = try cwd.openDir(io, test_path, .{ .iterate = true });
 
     b.installBinFile(test_path ++ "/run.sh", "run.sh");
 
@@ -313,7 +305,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all libsodium tests");
 
     if (build_tests) {
-        while (if (pre_zig17) try walker.next(io) else try walker.next()) |entry| {
+        while (try walker.next(io)) |entry| {
             const name = entry.basename;
             if (mem.endsWith(u8, name, ".exp")) {
                 const full_path = try fmt.allocPrint(allocator, "{s}/{s}", .{ test_path, entry.path });
@@ -329,7 +321,7 @@ pub fn build(b: *std.Build) !void {
                 .root_module = b.createModule(.{
                     .target = target,
                     .optimize = optimize,
-                    .strip = optimize != debug_mode,
+                    .strip = optimize != .debug,
                     .link_libc = true,
                 }),
             });
@@ -363,7 +355,7 @@ pub fn build(b: *std.Build) !void {
         const translate_c = b.addTranslateC(.{
             .root_source_file = b.path("src/libsodium/include/sodium.h"),
             .target = target,
-            .optimize = debug_mode,
+            .optimize = .debug,
             .link_libc = true,
         });
         translate_c.addIncludePath(b.path("src/libsodium/include"));

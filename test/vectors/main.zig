@@ -18,6 +18,7 @@ const kdf = @import("suites/kdf.zig");
 const pwhash = @import("suites/pwhash.zig");
 const xof = @import("suites/xof.zig");
 const kem = @import("suites/kem.zig");
+const mldsa = @import("suites/mldsa.zig");
 const c = @import("c");
 
 const Result = parse.Result;
@@ -74,6 +75,11 @@ fn runSuite(allocator: Allocator, data: []const u8, tag: fetch.SuiteTag) !Result
         => xof.run(allocator, data, tag),
 
         .kem_mlkem768 => kem.run(allocator, data),
+
+        .pqsign_mldsa44_verify => mldsa.runVerify(allocator, data),
+        .pqsign_mldsa44_sign_seed,
+        .pqsign_mldsa44_sign_noseed,
+        => mldsa.runSign(allocator, data),
     };
 }
 
@@ -100,11 +106,11 @@ pub fn main(init: std.process.Init) !void {
     var suite_fail: u32 = 0;
 
     for (&fetch.rooterberg_sources) |*src| {
-        const data = fetch.loadCached(allocator, io, cache_dir, src.*) catch |err| {
+        const data = (fetch.loadCached(allocator, io, cache_dir, src.*) catch |err| {
             std.debug.print("Cannot read {s}/{s}: {}\n", .{ src.category, src.filename, err });
             total.skipped += 1;
             continue;
-        } orelse {
+        }) orelse {
             if (!options.offline) {
                 std.debug.print("SKIP {s}/{s}: not cached\n", .{ src.category, src.filename });
             }
